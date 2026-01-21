@@ -3,38 +3,125 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>Video</title>
+  <title>Locked Video Player</title>
   <style>
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      background: #000;
-      overflow: hidden;
-    }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
+    html, body { margin:0; width:100%; height:100%; background:#000; overflow:hidden; }
+    iframe { width:100%; height:100%; border:0; }
+    .msg { color:#fff; display:flex; align-items:center; justify-content:center; height:100%; font-family:sans-serif; }
   </style>
 </head>
 <body>
 
-<iframe
-  src="https://www.youtube.com/embed/vBIN6AFfVFo?autoplay=1&playsinline=1&controls=1&rel=0&modestbranding=1&fs=0&disablekb=1"
+<iframe id="player"
+  src=""
   allow="autoplay; encrypted-media; picture-in-picture"
   allowfullscreen="false">
 </iframe>
 
 <script>
-  // 防止本頁面任何跳轉（保險）
+  function getParam(name) {
+    const url = new URL(window.location.href);
+    return url.searchParams.get(name);
+  }
+
+  // YouTube 影片 ID 常見只會是 [A-Za-z0-9_-]，長度通常 11
+  // 我們放寬到 6~24，避免太嚴造成你特殊 ID 無法用
+  function sanitizeVideoId(v) {
+    if (!v) return null;
+    v = v.trim();
+    return /^[a-zA-Z0-9_-]{6,24}$/.test(v) ? v : null;
+  }
+
+  // 50 支影片映射表：你只要把每個 PUT_VIDEO_ID_HERE_xx 換成真的影片 ID
+  const map = {
+    "1":  "mRc-cwdyoRE",
+    "2":  "PUT_VIDEO_ID_HERE_02",
+    "3":  "PUT_VIDEO_ID_HERE_03",
+    "4":  "PUT_VIDEO_ID_HERE_04",
+    "5":  "PUT_VIDEO_ID_HERE_05",
+    "6":  "PUT_VIDEO_ID_HERE_06",
+    "7":  "PUT_VIDEO_ID_HERE_07",
+    "8":  "PUT_VIDEO_ID_HERE_08",
+    "9":  "PUT_VIDEO_ID_HERE_09",
+    "10": "PUT_VIDEO_ID_HERE_10",
+    "11": "PUT_VIDEO_ID_HERE_11",
+    "12": "PUT_VIDEO_ID_HERE_12",
+    "13": "PUT_VIDEO_ID_HERE_13",
+    "14": "PUT_VIDEO_ID_HERE_14",
+    "15": "PUT_VIDEO_ID_HERE_15",
+    "16": "PUT_VIDEO_ID_HERE_16",
+    "17": "PUT_VIDEO_ID_HERE_17",
+    "18": "PUT_VIDEO_ID_HERE_18",
+    "19": "PUT_VIDEO_ID_HERE_19",
+    "20": "PUT_VIDEO_ID_HERE_20",
+    "21": "PUT_VIDEO_ID_HERE_21",
+    "22": "PUT_VIDEO_ID_HERE_22",
+    "23": "PUT_VIDEO_ID_HERE_23",
+    "24": "PUT_VIDEO_ID_HERE_24",
+    "25": "PUT_VIDEO_ID_HERE_25",
+    "26": "PUT_VIDEO_ID_HERE_26",
+    "27": "PUT_VIDEO_ID_HERE_27",
+    "28": "PUT_VIDEO_ID_HERE_28",
+    "29": "PUT_VIDEO_ID_HERE_29",
+    "30": "PUT_VIDEO_ID_HERE_30",
+    "31": "PUT_VIDEO_ID_HERE_31",
+    "32": "PUT_VIDEO_ID_HERE_32",
+    "33": "PUT_VIDEO_ID_HERE_33",
+    "34": "PUT_VIDEO_ID_HERE_34",
+    "35": "PUT_VIDEO_ID_HERE_35",
+    "36": "PUT_VIDEO_ID_HERE_36",
+    "37": "PUT_VIDEO_ID_HERE_37",
+    "38": "PUT_VIDEO_ID_HERE_38",
+    "39": "PUT_VIDEO_ID_HERE_39",
+    "40": "PUT_VIDEO_ID_HERE_40",
+    "41": "PUT_VIDEO_ID_HERE_41",
+    "42": "PUT_VIDEO_ID_HERE_42",
+    "43": "PUT_VIDEO_ID_HERE_43",
+    "44": "PUT_VIDEO_ID_HERE_44",
+    "45": "PUT_VIDEO_ID_HERE_45",
+    "46": "PUT_VIDEO_ID_HERE_46",
+    "47": "PUT_VIDEO_ID_HERE_47",
+    "48": "PUT_VIDEO_ID_HERE_48",
+    "49": "PUT_VIDEO_ID_HERE_49",
+    "50": "PUT_VIDEO_ID_HERE_50"
+  };
+
+  // 支援兩種參數：
+  // 1) ?v=VIDEO_ID  -> 直接播指定 ID（最彈性）
+  // 2) ?i=1..50     -> 用索引從 map 取影片 ID
+  const vParam = sanitizeVideoId(getParam('v'));
+  const iParam = getParam('i');
+
+  let videoId = null;
+
+  if (vParam) {
+    videoId = vParam;
+  } else if (iParam && map[iParam]) {
+    // 如果你還沒填 PUT_VIDEO_ID_HERE_xx，會被當成無效（因為不符合 sanitize）
+    const candidate = sanitizeVideoId(map[iParam]);
+    videoId = candidate;
+  }
+
+  // 預設：如果沒帶參數或無效，播第 1 支（但你要先把 01 填好）
+  if (!videoId) {
+    const candidate = sanitizeVideoId(map["1"]);
+    videoId = candidate;
+  }
+
+  if (!videoId) {
+    document.body.innerHTML = '<div class="msg">請先在 index.html 填入影片 ID（PUT_VIDEO_ID_HERE_01 ~ 50）</div>';
+  } else {
+    const src =
+      'https://www.youtube.com/embed/' + videoId +
+      '?autoplay=1&playsinline=1&controls=1&rel=0&modestbranding=1&fs=0&disablekb=1';
+
+    document.getElementById('player').src = src;
+  }
+
+  // 保險：阻止本頁（非 iframe 內）任何連結導覽
   document.addEventListener('click', function(e) {
     const a = e.target.closest && e.target.closest('a');
-    if (a) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
+    if (a) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 </script>
 
