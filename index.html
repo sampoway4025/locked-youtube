@@ -114,8 +114,9 @@
     document.body.innerHTML = '<div class="msg">請先在 index.html 填入影片 ID（PUT_VIDEO_ID_HERE_01 ~ 50）</div>';
   } else {
     const src =
-      'https://www.youtube.com/embed/' + videoId +
-      '?autoplay=1&playsinline=1&controls=1&rel=0&modestbranding=1&fs=0&disablekb=1';
+  'https://www.youtube.com/embed/' + videoId +
+  '?autoplay=1&playsinline=1&controls=1&rel=0&modestbranding=1&fs=0&disablekb=1' +
+  '&loop=1&playlist=' + videoId;
 
     document.getElementById('player').src = src;
   }
